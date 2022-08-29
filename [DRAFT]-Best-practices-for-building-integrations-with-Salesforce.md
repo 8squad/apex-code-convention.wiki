@@ -21,6 +21,5 @@ The end result looks like this:
 * Include all of the necessary classes for the integration
 * Include all the remote site settings for both live and test endpoints
 * Use Custom Metadata (which contains data that you can deploy) to store both live and test endpoints
-* Use a single Custom Setting (which contains data that cannot be deployed) with a checkbox for each integration to determine if the live endpoint is to be enabled.
-    * Specifically, checking the box enables the production endpoint. It is done this way because the box will be 'unchecked' upon first deployment, or if a record does not exist (even if the default is checked). This means that a code deployment to a sandbox environment or the first deployment of that field to Production will have the setting disabled, thus using the test endpoint. Thus the codebase is 'safe' to deploy to a new environment, and the live endpoint can be enabled by a single checkbox in the production environment after deployment.
+* Use a single Custom Setting (which contains data that cannot be deployed) with a text box for each integration to determine which endpoint is to be used.
 
