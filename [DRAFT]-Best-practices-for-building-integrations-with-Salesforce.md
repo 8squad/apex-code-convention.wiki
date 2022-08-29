@@ -41,3 +41,89 @@ Example source for handling this looks like:
 
 * Named Credentials _can_ be codified if they don't actually contain important credentials. If they do contain important credentials, they MUST NOT be added to the codebase and should be set up manually in the new environment.
 
+
+
+
+```apex
+public virtual class IntegrationEnvironmentException extends Exception {}
+public class UnknownEnvironmentSettingsException extends IntegrationEnvironmentException {}
+public class MissingEnvironmentSettingsException extends IntegrationEnvironmentException {}
+public class MissingEnvironmentMetadataException extends IntegrationEnvironmentException {}
+
+
+/**
+ * @description Caches custom settings record for small speed boost.
+ */
+@TestVisible
+private static Integration_Settings__c integrationSettings {
+	get {
+		if (integrationSettings == null) {
+			integrationSettings = Integration_Settings__c.getInstance();
+		}
+		return integrationSettings;
+	}
+	set;
+}
+
+/**
+ * @description Transforms integrationSettings record into a Map<String, String> with field names (without __c) as keys and field values (or default values if blank) as values.
+ */
+@TestVisible
+private static Map<String, String> integrationSettingsMap {
+	get {
+		if (integrationSettingsMap == null) {
+			integrationSettingsMap = new Map<String, String>();
+			for (Schema.SObjectField field : Schema.SObjectType.Integration_Settings__c.fields.getMap().values()) {
+				Schema.DescribeFieldResult dfr = field.getDescribe();
+				if (!dfr.isCustom()) {
+					continue;
+				}
+				String fieldName = dfr.getLocalName().left(dfr.getLocalName().length() - 3);
+				String val = integrationSettings.get(field);
+				if (val == null) {
+					val = dfr.getDefaultValue();
+				}
+				integrationSettingsMap.put(fieldName, val);
+			}
+		}
+		return integrationSettingsMap;
+	}
+	set;
+}
+
+/**
+ * @description Given an environment, returns the URL for that environment.
+ * @param {String} environment - The name of the enviornment to use. This should match the Custom Settings field name without __c
+ */
+public static String getIntegrationEnvironmentUrl(String environment) {
+	if (!integrationSettingsMap.containsKey(environment)) {
+		String msg = 'Unknown Integration Environment "' + environment + '" - see Integration Settings custom setting';
+		System.debug(System.LoggingLevel.ERROR, msg);
+		Exception ex = new UnknownEnvironmentSettingsException(msg);
+		ex.setMessage(msg);
+		throw ex;
+	}
+
+	String environmentName = integrationSettingsMap.get(environment);
+
+	if (String.isBlank(environmentName)) {
+		String msg = 'Integration Environment is blank for environment "' + environment + '" - see Integration Settings custom setting';
+		System.debug(System.LoggingLevel.ERROR, msg);
+		Exception ex = new MissingEnvironmentSettingsException(msg);
+		ex.setMessage(msg);
+		throw ex;
+	}
+
+	Integration_Environment__c environmentRecord = Integration_Environment__c.getInstance(environmentName);
+
+	if (environmentRecord == null) {
+		String msg = 'No Custom Medata record for Integration Environment setting "' + environment + '" - see Integration Settings custom setting/metadata';
+		System.debug(System.LoggingLevel.ERROR, msg);
+		Exception ex = new MissingEnvironmentMetadataException(msg);
+		ex.setMessage(msg);
+		throw ex;
+	}
+
+	return env.URL__c;
+}
+```
