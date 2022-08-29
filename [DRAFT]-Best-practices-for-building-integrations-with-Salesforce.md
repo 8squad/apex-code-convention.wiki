@@ -19,7 +19,25 @@ The solution is to codify everything _except the decision on which endpoint to u
 The end result looks like this:
 
 * Include all of the necessary classes for the integration
-* Include all the remote site settings for both live and test endpoints
 * Use Custom Metadata (which contains data that you can deploy) to store both live and test endpoints
 * Use a single Custom Setting (which contains data that cannot be deployed) with a text box for each integration to determine which endpoint is to be used.
+
+Example source for handling this looks like:
+
+* `Integration_Settings__c`
+  * Custom Settings object (hierarchy type). Has a single text field for each integration endpoint which contains the name of the environment to use.
+
+* `Integration_Environment__mdt` - custom metadata object
+  * `MasterLabel` - Salesforce buildin field. Contains the 'Name' of the environment, which will be populated in the Custom Settings record to activate this environment.
+  * `URL__c` - field which contains the URL for the environment. URL should reference a Named Credential for handling credentials (e.g. `callout:My_Fancy_Environment`).
+
+  Example records:  
+  * `Integration_Environment.MFE_Test`
+    * `MasterLabel`: `MFETest`
+    * `URL__c`: `callout:MFETest`
+  * `Integration_Environment.MFE_Prod`
+    * `MasterLabel`: `MFEProd`
+    * `URL__c`: `callout:MFEProd`
+
+* Named Credentials _can_ be codified if they don't actually contain important credentials. If they do contain important credentials, they MUST NOT be added to the codebase and should be set up manually in the new environment.
 
