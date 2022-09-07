@@ -1,4 +1,3 @@
-# 
 
 When building integrations in Salesforce, you generally want your sandboxes to communicate with the integration's test endpoints, and your production environment to communicate with the integration's live endpoints. While this can be achieved in multiple ways, this document lays out an opinionated best-practice for doing so.
 
